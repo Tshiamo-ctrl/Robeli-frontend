@@ -176,16 +176,28 @@ $$
 
   const portraits = [
     {
-      label: "Portrait one",
-      url: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=700&q=85"
+      label: "Portrait one — studio headshot",
+      url: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=700&q=85"
     },
     {
-      label: "Portrait two",
+      label: "Portrait two — warm editorial",
       url: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=700&q=85"
     },
     {
-      label: "Portrait three",
+      label: "Portrait three — outdoor natural light",
       url: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=700&q=85"
+    },
+    {
+      label: "Portrait four — creative studio",
+      url: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=700&q=85"
+    },
+    {
+      label: "Portrait five — relaxed portrait",
+      url: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=700&q=85"
+    },
+    {
+      label: "Portrait six — modern workspace",
+      url: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=700&q=85"
     }
   ];
 
@@ -204,12 +216,26 @@ $$
       accent: "#efb796",
       stage: "#e8d6c8"
     },
+    coast: {
+      name: "Coast",
+      bg: "#f2f7fa",
+      ink: "#163445",
+      accent: "#b8dcd9",
+      stage: "#d7e5e7"
+    },
     midnight: {
       name: "Midnight",
       bg: "#192b39",
       ink: "#f7f5ef",
       accent: "#36586a",
       stage: "#cad7df"
+    },
+    sand: {
+      name: "Sand & Sage",
+      bg: "#f6f3e8",
+      ink: "#1f2a24",
+      accent: "#b7cf9a",
+      stage: "#dfe6d5"
     }
   };
 
@@ -699,9 +725,17 @@ function formatPlanPrice(plan, currency = "ZAR") {
               `).join("")}
             </div>
 
-            <p class="scene-caption">
-              Fictional demonstration · Illustrative stock portrait
-            </p>
+            <div class="scene-switch" role="group" aria-label="Try a palette variation" style="margin-top: 8px;">
+              ${Object.entries(themes).map(([key, item], index) => `
+                <button
+                  type="button"
+                  data-discover-palette="${key}"
+                  aria-pressed="${index === 0}"
+                >
+                  ${escapeHTML(item.name)}
+                </button>
+              `).join("")}
+            </div>
           </div>
         </section>
 
@@ -2221,6 +2255,28 @@ $$
         return;
       }
 
+      if (control.dataset.discoverPalette) {
+        const chosenPalette = control.dataset.discoverPalette;
+        const activeSceneId =
+          $("[data-scene][aria-pressed='true']")?.dataset.scene || examples[0].id;
+        const baseExample =
+          examples.find(item => item.id === activeSceneId) || examples[0];
+
+        $("#hero-preview").innerHTML = portfolio(
+          { ...baseExample, theme: chosenPalette },
+          { compact: true, eager: true }
+        );
+
+        $$("[data-discover-palette]").forEach(button => {
+          button.setAttribute(
+            "aria-pressed",
+            String(button === control)
+          );
+        });
+
+        return;
+      }
+
       if (control.hasAttribute("data-filter")) {
         currentFilter = control.dataset.filter;
         updateGallery();
@@ -2238,14 +2294,14 @@ $$
 
       if (control.dataset.theme) {
         studioState.theme = control.dataset.theme;
-        $("#save-status").textContent = "Unsaved changes.";
+        $("#save-status")?.textContent = "Unsaved changes.";
         updateStudioPreview();
         return;
       }
 
       if (control.hasAttribute("data-portrait")) {
         studioState.portrait = control.dataset.portrait;
-        $("#save-status").textContent = "Unsaved changes.";
+        $("#save-status")?.textContent = "Unsaved changes.";
         updateStudioPreview();
         return;
       }

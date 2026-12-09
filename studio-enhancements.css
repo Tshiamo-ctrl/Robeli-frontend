@@ -730,3 +730,11 @@
     transition: none !important;
   }
 }
+
+.ss-choice:disabled,
+.ss-future[aria-disabled="true"] {
+  opacity: 0.48;
+  cursor: not-allowed;
+  pointer-events: none;
+  background: #f1f2ee;
+}

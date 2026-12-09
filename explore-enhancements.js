@@ -28,6 +28,17 @@ $$
   const image = id =>
     `https://images.unsplash.com/${id}?auto=format&fit=crop&w=800&q=85`;
 
+  const palettes = {
+    paper: { name: "Paper", bg: "#fffefa", ink: "#17231f", accent: "#d6f266", stage: "#e2e8d7" },
+    clay: { name: "Clay", bg: "#fbf4ed", ink: "#422c29", accent: "#efb796", stage: "#e8d9cc" },
+    coast: { name: "Coast", bg: "#f2f7fa", ink: "#163445", accent: "#b8dcd9", stage: "#d7e5e7" },
+    sand: { name: "Sand & Sage", bg: "#f6f3e8", ink: "#1f2a24", accent: "#b7cf9a", stage: "#dfe6d5" },
+    plum: { name: "Plum & Mist", bg: "#faf6fc", ink: "#2c1e36", accent: "#d8c2eb", stage: "#e6dfec" }
+  };
+
+  let activePaletteOverride = "default";
+  let activeTemplateOverride = "default";
+
   /*
     Fictional identities; illustrative stock portraits.
     Do not treat a name as a statement of a model's identity
@@ -67,7 +78,7 @@ $$
       ]
     },
     {
-      id: "amina",
+      id: "aisha",
       name: "Aisha Khan",
       firstName: "Aisha",
       role: "Independent writer",
@@ -136,11 +147,11 @@ $$
       category: "Services",
       location: "Durban",
       template: "frame",
-      palette: "clay",
-      bg: "#fbf4ed",
-      ink: "#422c29",
-      accent: "#efb796",
-      stage: "#eaded2",
+      palette: "sand",
+      bg: "#f6f3e8",
+      ink: "#1f2a24",
+      accent: "#b7cf9a",
+      stage: "#dfe6d5",
       photo: image("photo-1534528741775-53994a69daeb"),
       headline: "Clearer priorities.\nPractical progress.",
       bio:
@@ -198,11 +209,11 @@ $$
       category: "Early career",
       location: "Cape Town",
       template: "canvas",
-      palette: "paper",
-      bg: "#fffefa",
-      ink: "#17231f",
-      accent: "#d6f266",
-      stage: "#e4e8d6",
+      palette: "plum",
+      bg: "#faf6fc",
+      ink: "#2c1e36",
+      accent: "#d8c2eb",
+      stage: "#e6dfec",
       photo: image("photo-1524504388940-b1c1722653e1"),
       headline: "Curious questions.\nCareful thinking.",
       bio:
@@ -271,6 +282,23 @@ $$
         </div>
       </section>
     `;
+  }
+
+  function effectivePerson(person) {
+    const chosenPalette =
+      activePaletteOverride !== "default" ? palettes[activePaletteOverride] : null;
+    const chosenTemplate =
+      activeTemplateOverride !== "default" ? activeTemplateOverride : person.template;
+
+    return {
+      ...person,
+      template: chosenTemplate,
+      palette: chosenPalette ? activePaletteOverride : person.palette,
+      bg: chosenPalette ? chosenPalette.bg : person.bg,
+      ink: chosenPalette ? chosenPalette.ink : person.ink,
+      accent: chosenPalette ? chosenPalette.accent : person.accent,
+      stage: chosenPalette ? chosenPalette.stage : person.stage
+    };
   }
 
   function website(person) {
@@ -431,6 +459,37 @@ $$
           </label>
         </div>
 
+        <div class="rx-toolbar" aria-label="Customize layout and palette variations">
+          <div class="rx-filters" role="group" aria-label="Template variation">
+            ${[["default", "Original layout"], ["frame", "Frame"], ["journal", "Journal"], ["canvas", "Canvas"]]
+              .map(([key, label]) => `
+                <button
+                  type="button"
+                  class="rx-filter"
+                  data-rx-template="${key}"
+                  aria-pressed="${activeTemplateOverride === key}"
+                >${label}</button>
+              `).join("")}
+          </div>
+
+          <div class="rx-filters" role="group" aria-label="Palette variation">
+            <button
+              type="button"
+              class="rx-filter"
+              data-rx-palette="default"
+              aria-pressed="${activePaletteOverride === "default"}"
+            >Default palettes</button>
+            ${Object.entries(palettes).map(([key, item]) => `
+              <button
+                type="button"
+                class="rx-filter"
+                data-rx-palette="${key}"
+                aria-pressed="${activePaletteOverride === key}"
+              >${item.name}</button>
+            `).join("")}
+          </div>
+        </div>
+
         <p class="rx-results" id="rx-results" role="status" aria-live="polite"></p>
 
         <div class="rx-grid" id="rx-grid"></div>
@@ -488,7 +547,7 @@ $$
           aria-label="Preview ${esc(person.name)} in the ${titleCase(person.template)} layout"
         >
           <div class="rx-thumbnail-screen" aria-hidden="true" inert>
-            ${website(person)}
+            ${website(effectivePerson(person))}
           </div>
           <span class="rx-thumbnail-label">
             Explore ${titleCase(person.template)} ↗
@@ -605,7 +664,7 @@ $$
 
       <div class="rx-dialog-layout">
         <div class="rx-dialog-stage" style="--rx-stage:${person.stage}">
-          ${website(person)}
+          ${website(effectivePerson(person))}
         </div>
 
         <aside class="rx-dialog-sidebar">
@@ -621,7 +680,7 @@ $$
                 : "An expressive headline, an accent-colour introduction and a more visual first impression."}
           </p>
 
-          <a class="button" href="${studioLink(person)}">
+          <a class="button" href="${studioLink(effectivePerson(person))}">
             Try this direction ↗
           </a>
 
@@ -658,6 +717,20 @@ $$
 
       if (filter) {
         category = filter.dataset.rxFilter;
+        renderCards();
+        return;
+      }
+
+      const tpl = event.target.closest("[data-rx-template]");
+      if (tpl) {
+        activeTemplateOverride = tpl.dataset.rxTemplate;
+        renderCards();
+        return;
+      }
+
+      const pal = event.target.closest("[data-rx-palette]");
+      if (pal) {
+        activePaletteOverride = pal.dataset.rxPalette;
         renderCards();
         return;
       }
