@@ -68,8 +68,8 @@ $$
     },
     {
       id: "amina",
-      name: "Amina Jacobs",
-      firstName: "Amina",
+      name: "Aisha Khan",
+      firstName: "Aisha",
       role: "Independent writer",
       category: "Creative",
       location: "Cape Town",
