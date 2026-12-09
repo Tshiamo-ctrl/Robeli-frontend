@@ -87,14 +87,64 @@ $$
     `;
   }
 
-  function logo() {
-    return `
-      <span class="logo">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <span>robeli</span>
-      </span>
-    `;
-  }
+  function logo(variant = "default") {
+  const treatment = variant === "reversed" ? "reversed" : "default";
+
+  return `
+    <span class="robeli-wordmark robeli-wordmark--${treatment}">
+      <svg
+        class="robeli-wordmark__svg"
+        xmlns="http://www.w3.org/2000/svg"
+        width="320"
+        height="84"
+        viewBox="28 38 320 84"
+        aria-hidden="true"
+        focusable="false"
+        preserveAspectRatio="xMinYMid meet"
+      >
+        <!--
+          Transparent background.
+          The Living Page symbol supplies the R in Robeli.
+        -->
+
+        <g transform="translate(37 47) scale(.58) translate(-49 -45)">
+          <path
+            d="M49 155V45H106
+               C137 45 154 60 154 84
+               C154 101 145 113 130 119
+               L166 155H131L100 123H77V155Z
+               M77 71V98H104
+               C119 98 127 94 127 84
+               C127 75 119 71 104 71Z"
+            fill="currentColor"
+            fill-rule="evenodd"
+          />
+
+          <path
+            class="robeli-wordmark__fold"
+            d="M111 45V74
+               C111 82 117 88 125 88H154Z"
+          />
+
+          <path
+            class="robeli-wordmark__page"
+            d="M111 45H154V88Z"
+          />
+        </g>
+
+        <text
+          x="108"
+          y="111"
+          fill="currentColor"
+          font-family="Manrope, Arial, sans-serif"
+          font-size="80"
+          font-weight="700"
+          letter-spacing="-3"
+        >obeli</text>
+      </svg>
+    </span>
+  `;
+}
 
   function initials(name) {
     return String(name)
@@ -262,42 +312,85 @@ $$
     }
   ];
 
-  const planData = [
-    {
-      name: "Personal",
-      price: 30,
-      icon: "person",
-      description: "A considered starting point for your professional introduction.",
-      features: [
-        "Proposed: a personal website",
-        "Proposed: experience and project sections",
-        "Proposed: a shareable website address"
-      ]
-    },
-    {
-      name: "Professional",
-      price: 50,
-      icon: "folder",
-      featured: true,
-      description: "More room to present your work, services and professional identity.",
-      features: [
-        "Proposed: everything in Personal",
-        "Proposed: expanded project and service sections",
-        "Proposed: custom-domain connection"
-      ]
-    },
-    {
-      name: "Professional + Email",
-      price: 65,
-      icon: "mail",
-      description: "A professional website and a more consistent email introduction.",
-      features: [
-        "Proposed: everything in Professional",
-        "Proposed: professional email",
-        "Mailbox capacity and provider to be confirmed"
-      ]
-    }
-  ];
+ /*
+  Pricing from the supplied GTM document.
+
+  USD amounts are annual planning prices.
+  R17/USD is an illustrative modelling assumption,
+  not a live exchange rate or an approved checkout rate.
+*/
+
+const RAND_MODEL_RATE = 17;
+
+const planData = [
+  {
+    name: "Personal",
+    price: 30,
+    icon: "person",
+    description:
+      "A starting point for presenting your experience and work.",
+
+    features: [
+      "Platform website address",
+      "Included hosting and service limits",
+      "Page and content limits",
+      "Robeli branding treatment",
+      "Editing access and support scope"
+    ]
+  },
+
+  {
+    name: "Professional",
+    price: 50,
+    icon: "folder",
+    featured: true,
+    description:
+      "A professional website plan with domain arrangements to be confirmed.",
+
+    features: [
+      "Customer-supplied domain requirements",
+      "Whether domain registration is included",
+      "Domain renewal costs and responsibilities",
+      "DNS setup assistance",
+      "Domain ownership and transfer arrangements"
+    ]
+  },
+
+  {
+    name: "Professional + Email",
+    price: 65,
+    icon: "mail",
+    description:
+      "A website and email plan, subject to confirmed email delivery and support.",
+
+    features: [
+      "Actual mailbox versus email forwarding",
+      "Storage and sending limits",
+      "Email setup and account recovery",
+      "Email support scope",
+      "Renewal and cancellation consequences"
+    ]
+  }
+];
+
+/*
+  One formatter for cards and dialogs.
+  Keeping the currency symbol out of template placeholders
+  also avoids the earlier broken dollar-sign expression.
+*/
+
+function formatPlanPrice(plan, currency = "ZAR") {
+  const isRand = currency === "ZAR";
+  const amount = isRand
+    ? plan.price * RAND_MODEL_RATE
+    : plan.price;
+
+  const symbol = isRand ? "R" : "$";
+
+  return symbol + amount.toLocaleString("en-US", {
+    maximumFractionDigits: 0
+  });
+}
 
   const page = document.body.dataset.page || "discover";
 
@@ -1534,108 +1627,171 @@ $$
   ------------------------------------------------------- */
 
   function renderPlans() {
-    const faqs = [
-      [
-        "Can I buy a plan here?",
-        "No. This is a design prototype. There is no checkout, no payment collection and no subscription."
-      ],
-      [
-        "Are these prices and features final?",
-        "No. These are proposed annual prices in USD. Final inclusions, taxes, renewal prices, domain costs, email limits and service terms must be confirmed before launch."
-      ],
-      [
-        "Can I try a preview without an account?",
-        "Yes. The local studio lets you edit an introduction, save a draft in this browser and download a simple HTML preview."
-      ],
-      [
-        "Does saving a draft publish my website?",
-        "No. A saved draft stays in this browser. An exported HTML file is a local file, not a hosted website or shareable web address."
-      ],
-      [
-        "Does the Bio Assistant use AI?",
-        "Not in this prototype. It creates a starting sentence using a local writing template. It does not contact an AI service."
-      ]
-    ];
+  const faqs = [
+    [
+      "Are these final South African prices?",
+      "No. The rand figures use the GTM document’s illustrative R17 per US dollar assumption. They are not live currency conversions or approved checkout prices. Final rand prices, taxes and payment terms require approval."
+    ],
+    [
+      "Are these monthly or annual amounts?",
+      "All displayed plan amounts represent a full year. They are not monthly charges. If subscriptions become available, the full annual upfront charge and renewal terms must be shown before payment."
+    ],
+    [
+      "What is included in each plan?",
+      "The plan names and annual USD planning prices are specified, but delivery details remain subject to approval. Each card lists scope that must be confirmed, not a list of guaranteed included features."
+    ],
+    [
+      "Is a domain included?",
+      "Domain registration, renewal costs, ownership, transfer arrangements and setup support have not been confirmed. Do not assume a free domain or included renewal."
+    ],
+    [
+      "What does Professional + Email mean?",
+      "The email service must be defined before this plan is sold: mailbox or forwarding, storage, sending limits, recovery, setup and support. Displaying an existing email address is not the same as providing email hosting."
+    ],
+    [
+      "Can I buy or publish here?",
+      "No. This prototype has no checkout, payment collection, hosting or publishing service. You can use the local studio, save a browser draft and download an HTML preview."
+    ],
+    [
+      "Is the launch pack or AI access included?",
+      "Not in this prototype. The GTM document describes potential launch-pack benefits and bounded AI access subject to readiness, approved allowances, expiry and operating controls. These are not offered here."
+    ]
+  ];
 
-    $("#main").innerHTML = `
-      ${breadcrumb()}
+  $("#main").innerHTML = `
+    ${breadcrumb()}
 
-      <div class="wrap">
-        <section class="page-intro">
-          <div>
-            <span class="eyebrow">Proposed annual plans</span>
-            <h1 class="page-title">A place for your work.<br>A clearer way forward.</h1>
-          </div>
-          <p>
-            Practical options, presented plainly. These plans are proposals,
-            not live offers. You can explore the studio without purchasing.
-          </p>
-        </section>
+    <div class="wrap">
+      <section class="page-intro" aria-labelledby="plans-title">
+        <div>
+          <span class="eyebrow">Annual plans · Planning preview</span>
 
-        <div class="plan-grid">
-          ${planData.map((plan, index) => `
-            <article class="plan card ${plan.featured ? "featured" : ""}">
-              <div class="plan-heading">
-                <h2>${plan.name}</h2>
-                <span class="plan-icon">${icon(plan.icon)}</span>
-              </div>
-
-              <p class="plan-description">${plan.description}</p>
-              <p class="price">
-$$
-{plan.price}<span>/ year</span></p>
-              <p class="billing">Proposed annual price · USD</p>
-
-              <ul>
-                ${plan.features.map(feature => `<li>${feature}</li>`).join("")}
-              </ul>
-
-              <button
-                type="button"
-                class="button full ${plan.featured ? "lime" : "outline"}"
-                data-plan="${index}"
-              >
-                Explore this proposal ${icon("arrow")}
-              </button>
-
-              <p class="plan-note">
-                Not available to purchase. Inclusions and terms are unconfirmed.
-              </p>
-            </article>
-          `).join("")}
+          <h1 class="page-title" id="plans-title">
+            A place for your work.<br>
+            A clearer way forward.
+          </h1>
         </div>
 
-        <p class="small-note pricing-note">
-          Pricing is illustrative and shown in USD, not South African rand.
-          Domain registration, taxes, renewals, hosting limits, email provision,
-          support, cancellation and refund terms require confirmation.
-          No payment details are requested in this prototype.
+        <p>
+          Explore the proposed annual plans. Rand illustrations are shown
+          for local context. Final checkout prices and service inclusions
+          still require approval.
         </p>
+      </section>
 
-        <section class="faq-layout" aria-labelledby="faq-title">
-          <div>
-            <span class="eyebrow">A few useful answers</span>
-            <h2 id="faq-title">Good questions.<br>Plain answers.</h2>
-            <p>
-              It should be easy to understand what you’re trying—and what
-              isn’t available yet.
+      <aside
+        class="pricing-disclosure"
+        aria-labelledby="pricing-disclosure-title"
+      >
+        <h2 id="pricing-disclosure-title">
+          A clear distinction: illustration, not checkout.
+        </h2>
+
+        <p>
+          The GTM planning prices are \$30, \$50 and \$65 USD per year.
+          The rand figures below use the document’s R17/USD modelling
+          assumption—not a live exchange rate.
+          No purchases are available in this prototype.
+        </p>
+      </aside>
+
+      <div class="plan-grid">
+        ${planData.map((plan, index) => `
+          <article class="plan card ${plan.featured ? "featured" : ""}">
+            <div class="plan-heading">
+              <h2>${escapeHTML(plan.name)}</h2>
+              <span class="plan-icon">${icon(plan.icon)}</span>
+            </div>
+
+            <p class="plan-description">
+              ${escapeHTML(plan.description)}
             </p>
-          </div>
 
-          <div>
-            ${faqs.map(([question, answer]) => `
-              <details class="faq-item">
-                <summary>${question}</summary>
-                <p>${answer}</p>
-              </details>
-            `).join("")}
-          </div>
-        </section>
+            <div class="plan-price-block">
+              <p class="plan-price-label">
+                Illustrative annual amount
+              </p>
+
+              <p class="price">
+                <span class="price-amount">
+                  ${formatPlanPrice(plan)}
+                </span>
+                <span class="price-period">/ year</span>
+              </p>
+
+              <p class="plan-usd-price">
+                ${formatPlanPrice(plan, "USD")} USD / year
+                · planning price
+              </p>
+
+              <p class="billing">
+                Full-year amount, not a monthly charge.
+              </p>
+            </div>
+
+            <h3 class="plan-scope-title">
+              Scope to confirm before sale
+            </h3>
+
+            <ul class="plan-scope">
+              ${plan.features.map(feature => `
+                <li>${escapeHTML(feature)}</li>
+              `).join("")}
+            </ul>
+
+            <button
+              type="button"
+              class="button full ${plan.featured ? "lime" : "outline"}"
+              data-plan="${index}"
+            >
+              Review plan details ${icon("arrow")}
+            </button>
+
+            <p class="plan-note">
+              Not available to purchase.
+              Final price, inclusions and terms are unconfirmed.
+            </p>
+          </article>
+        `).join("")}
       </div>
 
-      ${cta()}
-    `;
-  }
+      <p class="small-note pricing-note">
+        Final South African pricing must account for settlement currency,
+        payment fees, tax treatment, delivery costs and margin.
+        Domain registration, renewals, email provision, support,
+        cancellation and refund terms must be confirmed before sale.
+        No payment details are collected here.
+      </p>
+
+      <section class="faq-layout" aria-labelledby="faq-title">
+        <div>
+          <span class="eyebrow">A few useful answers</span>
+
+          <h2 id="faq-title">
+            Good questions.<br>
+            Plain answers.
+          </h2>
+
+          <p>
+            Understand the plan, the annual amount and the service
+            before making a commitment.
+          </p>
+        </div>
+
+        <div>
+          ${faqs.map(([question, answer]) => `
+            <details class="faq-item">
+              <summary>${escapeHTML(question)}</summary>
+              <p>${escapeHTML(answer)}</p>
+            </details>
+          `).join("")}
+        </div>
+      </section>
+    </div>
+
+    ${cta()}
+  `;
+}
 
   /* -------------------------------------------------------
      DIALOG SYSTEM
