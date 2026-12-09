@@ -2294,14 +2294,16 @@ $$
 
       if (control.dataset.theme) {
         studioState.theme = control.dataset.theme;
-        $("#save-status")?.textContent = "Unsaved changes.";
+        const saveStatus = $("#save-status");
+        if (saveStatus) saveStatus.textContent = "Unsaved changes.";
         updateStudioPreview();
         return;
       }
 
       if (control.hasAttribute("data-portrait")) {
         studioState.portrait = control.dataset.portrait;
-        $("#save-status")?.textContent = "Unsaved changes.";
+        const saveStatus = $("#save-status");
+        if (saveStatus) saveStatus.textContent = "Unsaved changes.";
         updateStudioPreview();
         return;
       }
